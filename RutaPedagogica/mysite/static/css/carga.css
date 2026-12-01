@@ -1,0 +1,62 @@
+.rp-carga {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: grid;
+    place-items: center;
+    background: rgba(253, 246, 227, 0.94);
+    transition: opacity 0.28s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rp-carga { transition: none; }
+}
+
+.rp-carga.is-done {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.rp-carga-caja {
+    display: grid;
+    justify-items: center;
+    gap: 0.85rem;
+}
+
+.rp-carga-caja img {
+    width: 4.6rem;
+    height: 4.6rem;
+    object-fit: contain;
+}
+
+.rp-carga-giro {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    border: 3px solid rgba(26, 26, 26, 0.12);
+    border-top-color: #ff512f;
+    border-right-color: #f09819;
+    animation: rp-carga-giro 0.7s linear infinite;
+}
+
+.rp-carga-caja p {
+    margin: 0;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #1a1a1a;
+}
+
+@keyframes rp-carga-giro {
+    to { transform: rotate(360deg); }
+}
+
+.w-userbar-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
+    display: block;
+}

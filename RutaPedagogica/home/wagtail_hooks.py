@@ -21,11 +21,11 @@ class GuiaPanel(Component):
                 <h2>Cómo editar el sitio</h2>
                 <p>Desde acá se administra toda la página pública. No hace falta tocar código.</p>
                 <ol>
-                    <li><strong>Asistente:</strong> el botón naranja de la esquina inferior derecha. Pedile en castellano que cree una página, suba un video o dé de alta un usuario.</li>
+                    <li><strong>Asistente:</strong> el botón naranja de la esquina inferior derecha. Pedile la tarea completa en castellano: arma la página, el usuario o el cambio, y te deja el paso siguiente.</li>
                     <li><strong>Página de inicio:</strong> menú lateral → Página de inicio. Ahí se cambian textos, colores, logo, imagen y video. Después, Publicar.</li>
                     <li><strong>Las 3 rutas:</strong> en el menú lateral, “Ruta: Videojuego”, “Ruta: Datos e IA” y “Ruta: Biotecnología”. Cada una tiene su página pública. Después de editar, pulsá Publicar.</li>
                     <li><strong>Descubrí más:</strong> menú lateral → Descubrí más. Ese es el contenido del botón naranja de la portada.</li>
-                    <li><strong>Archivos:</strong> Imágenes y Documentos (incluye videos). El tamaño máximo se cambia en Ajustes de carga y videos.</li>
+                    <li><strong>Archivos:</strong> Imágenes y Documentos. Un video (MP4, WebM, MOV) se sube en Documentos. En la biblioteca, la portada, el carrusel y la galería se reproduce en la página. El tamaño máximo se cambia en Ajustes de carga y videos.</li>
                     <li><strong>Usuarios:</strong> Configuración → Usuarios. Al crear una cuenta elegí el perfil: Administrador, Carga o Visor.</li>
                     <li><strong>Consultas del formulario:</strong> Consultas de Vinculación Educativa.</li>
                 </ol>
@@ -42,7 +42,7 @@ def agregar_guia(request, panels):
 @hooks.register("insert_global_admin_css")
 def css_del_admin():
     return format_html(
-        '<link rel="stylesheet" href="{}?v=aif6"><link rel="stylesheet" href="{}?v=aif1">',
+        '<link rel="stylesheet" href="{}?v=aif6"><link rel="stylesheet" href="{}?v=aif3">',
         static("css/admin.css"),
         static("css/asistente.css"),
     )
@@ -52,7 +52,7 @@ def css_del_admin():
 def js_del_admin():
     salir = reverse("wagtailadmin_logout")
     return mark_safe(
-        f'<script src="{static("js/asistente.js")}?v=aif2" defer></script>'
+        f'<script src="{static("js/asistente.js")}?v=aif4" defer></script>'
         "<script>document.addEventListener('DOMContentLoaded',function(){"
         "var zona=document.getElementById('w-slim-header-buttons');"
         "if(!zona||document.querySelector('.rp-salir-btn'))return;"

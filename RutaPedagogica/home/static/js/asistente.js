@@ -1,4 +1,5 @@
 (function () {
+    if (document.body && document.body.classList.contains("login")) return;
     if (document.getElementById("rp-asistente")) return;
 
     const csrf = (document.querySelector("[name=csrfmiddlewaretoken]") || {}).value
@@ -9,7 +10,10 @@
         <button type="button" class="rp-asistente-toggle" id="rp-asistente-toggle" aria-expanded="false" title="Asistente del panel">✦</button>
         <section class="rp-asistente" id="rp-asistente" aria-label="Asistente de administración">
             <header class="rp-asistente-head">
-                <p><strong>Asistente del panel</strong><span>Te guío para gestionar el sitio</span></p>
+                <div>
+                    <p><strong>Asistente del panel</strong><span id="rp-asistente-status">Te guío y hago la tarea</span></p>
+                    <div class="rp-a-barra" id="rp-asistente-barra" hidden><i></i></div>
+                </div>
                 <button type="button" id="rp-asistente-close" aria-label="Cerrar">×</button>
             </header>
             <div class="rp-asistente-log" id="rp-asistente-log"></div>
@@ -30,6 +34,9 @@
     const form = document.getElementById("rp-asistente-form");
     const input = document.getElementById("rp-asistente-input");
     const file = document.getElementById("rp-asistente-file");
+    const status = document.getElementById("rp-asistente-status");
+    const barra = document.getElementById("rp-asistente-barra");
+    let ocupado = false;
 
     function abrir() {
         panel.classList.add("is-open");
@@ -80,6 +87,7 @@
         }
         log.appendChild(div);
         log.scrollTop = log.scrollHeight;
+        if (rol === "bot") marcarTarea(typeof data === "object" && data ? data : null);
         chips.innerHTML = "";
         (data.chips || []).forEach(function (c) {
             const b = document.createElement("button");
@@ -90,8 +98,29 @@
         });
     }
 
+    function marcarTarea(data) {
+        const tarea = data && data.tarea;
+        if (!tarea) {
+            status.textContent = "Te guío y hago la tarea";
+            barra.hidden = true;
+            return;
+        }
+        const paso = Math.min(tarea.paso || 1, tarea.total || 1);
+        const total = tarea.total || 1;
+        status.textContent = (tarea.pausada ? "En pausa · " : "") + tarea.nombre + " · paso " + paso + " de " + total;
+        barra.hidden = false;
+        barra.querySelector("i").style.width = Math.max(12, Math.round((paso / total) * 100)) + "%";
+    }
+
     function enviar(texto, archivo) {
+        if (ocupado) return;
+        ocupado = true;
         if (texto) pintar("user", texto);
+        const espera = document.createElement("div");
+        espera.className = "rp-a-msg rp-a-msg--bot rp-a-espera";
+        espera.textContent = "Estoy haciéndolo…";
+        log.appendChild(espera);
+        log.scrollTop = log.scrollHeight;
         const headers = { "X-CSRFToken": csrf };
         let body;
         if (archivo) {
@@ -104,8 +133,15 @@
         }
         fetch("/admin/asistente/chat/", { method: "POST", headers: headers, body: body, credentials: "same-origin" })
             .then(function (r) { return r.json(); })
-            .then(function (data) { pintar("bot", data); })
-            .catch(function () { pintar("bot", "No pude completar el pedido. Probá de nuevo."); });
+            .then(function (data) {
+                espera.remove();
+                pintar("bot", data);
+            })
+            .catch(function () {
+                espera.remove();
+                pintar("bot", "No pude completar el pedido. Probá de nuevo.");
+            })
+            .then(function () { ocupado = false; });
     }
 
     form.addEventListener("submit", function (ev) {

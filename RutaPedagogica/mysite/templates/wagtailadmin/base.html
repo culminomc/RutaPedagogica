@@ -5,9 +5,25 @@
 
 {% block extra_css %}
     {{ block.super }}
-    <link rel="stylesheet" href="{% static 'css/admin.css' %}?v=aif3">
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}?v=aif4">
+    <link rel="stylesheet" href="{% static 'css/carga.css' %}?v=aif2">
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    <script src="{% static 'js/carga.js' %}?v=aif1" defer></script>
+{% endblock %}
+
+{% block branding_favicon %}
+    {% include "includes/favicon.html" %}
 {% endblock %}
 
 {% block branding_logo %}
     {% include "wagtailadmin/logo.html" %}
+{% endblock %}
+
+{% block furniture %}
+    {% include "includes/carga.html" %}
+    <noscript><style>#rp-carga{display:none}</style></noscript>
+    {{ block.super }}
 {% endblock %}

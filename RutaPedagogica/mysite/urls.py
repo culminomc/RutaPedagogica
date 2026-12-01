@@ -1,7 +1,9 @@
 from django.conf import settings
 from django.conf.urls.static import static
+from django.templatetags.static import static as static_url
 from django.urls import include, path, re_path
 from django.contrib import admin
+from django.views.generic import RedirectView
 from django.views.static import serve as serve_media
 
 from wagtail.admin import urls as wagtailadmin_urls
@@ -10,11 +12,15 @@ from wagtail.documents import urls as wagtaildocs_urls
 
 from search import views as search_views
 from home import views as home_views
+from home.servir_video import vista_documento
 
 urlpatterns = [
+    path("favicon.ico", RedirectView.as_view(url=static_url("img/favicon.ico"), permanent=False)),
     path("consulta/", home_views.enviar_consulta, name="enviar_consulta"),
+    path("guia/", home_views.guia_visitantes, name="guia_visitantes"),
     path("django-admin/", admin.site.urls),
     path("admin/", include(wagtailadmin_urls)),
+    re_path(r"^documents/(\d+)/(.*)$", vista_documento, name="documento_publico"),
     path("documents/", include(wagtaildocs_urls)),
     path("search/", search_views.search, name="search"),
 ]

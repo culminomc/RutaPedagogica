@@ -46,7 +46,21 @@
     align-items: center;
 }
 .rp-asistente-head strong { display: block; font-size: 0.98rem; }
-.rp-asistente-head span { display: block; font-size: 0.75rem; opacity: 0.9; }
+.rp-asistente-head span { display: block; font-size: 0.75rem; opacity: 0.95; }
+.rp-a-barra {
+    margin-top: 0.4rem;
+    height: 0.28rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.35);
+    overflow: hidden;
+}
+.rp-a-barra i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: #fff;
+}
+.rp-a-espera { opacity: 0.7; font-style: italic; }
 .rp-asistente-head button {
     background: transparent;
     border: 0;

@@ -1,6 +1,14 @@
 from django.template.defaultfilters import filesizeformat
 
 VIDEO_EXTENSIONS = {"mp4", "webm", "mov", "mkv", "avi", "m4v"}
+VIDEO_CONTENT_TYPES = {
+    "mp4": "video/mp4",
+    "m4v": "video/mp4",
+    "webm": "video/webm",
+    "mov": "video/quicktime",
+    "mkv": "video/x-matroska",
+    "avi": "video/x-msvideo",
+}
 
 
 def get_ajustes():
@@ -26,9 +34,19 @@ def get_max_upload_legible():
     return "200 MB"
 
 
+def extension_de(nombre):
+    partes = (nombre or "").rsplit(".", 1)
+    if len(partes) != 2:
+        return ""
+    return partes[1].lower()
+
+
 def es_video(nombre):
-    ext = (nombre or "").rsplit(".", 1)
-    return len(ext) == 2 and ext[1].lower() in VIDEO_EXTENSIONS
+    return extension_de(nombre) in VIDEO_EXTENSIONS
+
+
+def tipo_de_video(nombre):
+    return VIDEO_CONTENT_TYPES.get(extension_de(nombre), "")
 
 
 def validar_archivo(archivo):

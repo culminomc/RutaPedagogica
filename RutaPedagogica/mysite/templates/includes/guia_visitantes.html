@@ -1,0 +1,6 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/chat_visitantes.css' %}?v=aif1">
+<div id="rp-guia" data-contexto="{{ contexto|default:'publico' }}" data-url="{% url 'guia_visitantes' %}">
+    {% csrf_token %}
+</div>
+<script src="{% static 'js/chat_visitantes.js' %}?v=aif1" defer></script>

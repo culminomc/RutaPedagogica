@@ -40,7 +40,7 @@
     {% if page.video_url %}
         <div class="contenido-video">{% embed page.video_url %}</div>
     {% elif page.video_archivo %}
-        <video class="contenido-video-file" controls preload="metadata" src="{{ page.video_archivo.url }}"></video>
+        {% include "home/includes/reproductor.html" with archivo=page.video_archivo clase="contenido-video-file" titulo=page.title %}
     {% endif %}
     <div class="cuerpo">{{ page.cuerpo|richtext }}</div>
 </article>

@@ -201,6 +201,24 @@ WAGTAILDOCS_EXTENSIONS = [
     "avi",
     "m4v",
 ]
+# El navegador solo reproduce el archivo si llega como video y en línea.
+# Por defecto Wagtail manda los documentos como descarga.
+WAGTAILDOCS_CONTENT_TYPES = {
+    "mp4": "video/mp4",
+    "m4v": "video/mp4",
+    "webm": "video/webm",
+    "mov": "video/quicktime",
+    "mkv": "video/x-matroska",
+    "avi": "video/x-msvideo",
+}
+WAGTAILDOCS_INLINE_CONTENT_TYPES = [
+    "application/pdf",
+    "video/mp4",
+    "video/webm",
+    "video/quicktime",
+    "video/x-matroska",
+    "video/x-msvideo",
+]
 # Techo Django; el formulario usa el valor de Ajustes del sitio.
 WAGTAILDOCS_MAX_UPLOAD_SIZE = 2 * 1024 * 1024 * 1024
 WAGTAILDOCS_DOCUMENT_FORM_BASE = "home.forms.DocumentoForm"
