@@ -23,7 +23,7 @@ class GuiaPanel(Component):
                 <ol>
                     <li><strong>Asistente:</strong> el botón naranja de la esquina inferior derecha. Pedile la tarea completa en castellano: arma la página, el usuario o el cambio, y te deja el paso siguiente.</li>
                     <li><strong>Página de inicio:</strong> menú lateral → Página de inicio. Ahí se cambian textos, colores, logo, imagen y video. Después, Publicar.</li>
-                    <li><strong>Las 3 rutas:</strong> en el menú lateral, “Ruta: Videojuego”, “Ruta: Datos e IA” y “Ruta: Biotecnología”. Cada una tiene su página pública. Después de editar, pulsá Publicar.</li>
+                    <li><strong>Las 3 rutas:</strong> en el menú lateral, “Ruta: Videojuego”, “Ruta: Datos e IA” y “Ruta: Biotecnología”. En <em>video de la página</em>, o en cada bloque, elegí el video que ya está en Documentos. Después, Publicar.</li>
                     <li><strong>Descubrí más:</strong> menú lateral → Descubrí más. Ese es el contenido del botón naranja de la portada.</li>
                     <li><strong>Archivos:</strong> Imágenes y Documentos. Un video (MP4, WebM, MOV) se sube en Documentos. En la biblioteca, la portada, el carrusel y la galería se reproduce en la página. El tamaño máximo se cambia en Ajustes de carga y videos.</li>
                     <li><strong>Usuarios:</strong> Configuración → Usuarios. Al crear una cuenta elegí el perfil: Administrador, Carga o Visor.</li>

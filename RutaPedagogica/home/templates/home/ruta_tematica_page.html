@@ -40,6 +40,10 @@
             <p class="text-lg text-neutral-700 leading-relaxed max-w-3xl">{{ page.summary }}</p>
             {% endif %}
 
+            {% if page.video_archivo %}
+            {% include "home/includes/reproductor.html" with archivo=page.video_archivo clase="w-full max-h-[520px] rounded-[1.4rem] bg-black" titulo=page.title %}
+            {% endif %}
+
             {% if page.cuerpo %}
             <div class="route-card-3d bg-white rounded-[2rem] border border-neutral-200/90 p-6 sm:p-8 seccion-rich">
                 {{ page.cuerpo|richtext }}
@@ -65,6 +69,9 @@
             {% for bloque in page.bloques.all %}
             <section class="route-card-3d bg-white rounded-[2rem] border border-neutral-200/90 p-6 sm:p-8">
                 <h2 class="font-display font-extrabold text-2xl">{{ bloque.titulo }}</h2>
+                {% if bloque.video_archivo %}
+                    {% include "home/includes/reproductor.html" with archivo=bloque.video_archivo clase="w-full max-h-[420px] rounded-[1.4rem] mt-4 bg-black" titulo=bloque.titulo %}
+                {% endif %}
                 {% if bloque.imagen %}
                     {% image bloque.imagen width-1400 as foto %}
                     <img class="w-full rounded-[1.4rem] mt-4 object-cover max-h-[420px]" src="{{ foto.url }}" alt="{{ bloque.titulo }}">

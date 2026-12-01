@@ -600,6 +600,15 @@ class RutaTematicaPage(Page):
         blank=True,
         default="Abrir versión original",
     )
+    video_archivo = models.ForeignKey(
+        "wagtaildocs.Document",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="video de la página",
+        help_text="Elegí el video que ya está en Documentos. Después pulsá Publicar.",
+    )
 
     content_panels = Page.content_panels + [
         MultiFieldPanel(
@@ -609,6 +618,7 @@ class RutaTematicaPage(Page):
                 FieldPanel("summary"),
                 FieldPanel("theme"),
                 FieldPanel("icon"),
+                FieldPanel("video_archivo"),
             ],
             heading="Encabezado de la ruta",
         ),
@@ -658,12 +668,22 @@ class RutaBloque(Orderable):
         related_name="+",
         verbose_name="imagen",
     )
+    video_archivo = models.ForeignKey(
+        "wagtaildocs.Document",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="video",
+        help_text="Elegí el video que ya está en Documentos.",
+    )
     panels = [
         FieldPanel("titulo"),
         FieldPanel("texto"),
         FieldPanel("enlace"),
         FieldPanel("enlace_texto"),
         FieldPanel("imagen"),
+        FieldPanel("video_archivo"),
     ]
 
 
@@ -680,10 +700,20 @@ class DescubriMasPage(Page):
         related_name="+",
         verbose_name="imagen principal",
     )
+    video_archivo = models.ForeignKey(
+        "wagtaildocs.Document",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="video de la página",
+        help_text="Elegí el video que ya está en Documentos. Después pulsá Publicar.",
+    )
 
     content_panels = Page.content_panels + [
         FieldPanel("intro"),
         FieldPanel("imagen"),
+        FieldPanel("video_archivo"),
         FieldPanel("cuerpo"),
         InlinePanel("bloques", label="Bloques de contenido"),
     ]
@@ -724,12 +754,22 @@ class ExplorarBloque(Orderable):
         related_name="+",
         verbose_name="imagen",
     )
+    video_archivo = models.ForeignKey(
+        "wagtaildocs.Document",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="video",
+        help_text="Elegí el video que ya está en Documentos.",
+    )
     panels = [
         FieldPanel("titulo"),
         FieldPanel("texto"),
         FieldPanel("enlace"),
         FieldPanel("enlace_texto"),
         FieldPanel("imagen"),
+        FieldPanel("video_archivo"),
     ]
 
 
