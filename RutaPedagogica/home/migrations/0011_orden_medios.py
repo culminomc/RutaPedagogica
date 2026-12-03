@@ -5,18 +5,26 @@ from django.db import migrations, models
 
 
 def copiar_orden(apps, schema_editor):
-    import json
+    import uuid
     from copy import deepcopy
 
     from home.models import ContenidoPage, DescubriMasPage, RutaTematicaPage
     from home.ordenar import tuplas_de
 
-    def crudo(obj, tuplas):
+    def a_json(tuplas):
         if not tuplas:
             return None
-        obj.piezas = tuplas
-        type(obj).objects.filter(pk=obj.pk).update(piezas=obj.piezas)
-        return json.loads(json.dumps(obj.piezas.stream_block.get_prep_value(obj.piezas)))
+        return [
+            {"id": str(uuid.uuid4()), "type": tipo, "value": valor}
+            for tipo, valor in tuplas
+        ]
+
+    def crudo(obj, tuplas):
+        data = a_json(tuplas)
+        if data is None:
+            return None
+        type(obj).objects.filter(pk=obj.pk).update(piezas=data)
+        return data
 
     def campos_pagina(origen, texto, video_url=""):
         return tuplas_de(
@@ -72,10 +80,7 @@ def copiar_orden(apps, schema_editor):
         content = deepcopy(revision.content)
         tuplas = campos_dict(content, content.get("cuerpo") or "", content.get("video_url") or "")
         if tuplas:
-            page.piezas = tuplas
-            content["piezas"] = json.loads(
-                json.dumps(page.piezas.stream_block.get_prep_value(page.piezas))
-            )
+            content["piezas"] = a_json(tuplas)
             revision.content = content
             revision.save(update_fields=["content"])
 
@@ -97,17 +102,9 @@ def copiar_orden(apps, schema_editor):
             for item in content.get("bloques") or []:
                 tuplas = campos_dict(item, item.get("texto") or "")
                 if tuplas:
-                    page.piezas = tuplas
-                    mapa[item.get("pk")] = json.loads(
-                        json.dumps(page.piezas.stream_block.get_prep_value(page.piezas))
-                    )
+                    mapa[item.get("pk")] = a_json(tuplas)
             tuplas_pagina = campos_dict(content, content.get("cuerpo") or "", content.get("video_url") or "")
-            piezas_pagina = None
-            if tuplas_pagina:
-                page.piezas = tuplas_pagina
-                piezas_pagina = json.loads(
-                    json.dumps(page.piezas.stream_block.get_prep_value(page.piezas))
-                )
+            piezas_pagina = a_json(tuplas_pagina)
             guardar_revision(page, piezas_pagina, mapa)
 
 
