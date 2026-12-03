@@ -83,6 +83,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "mysite.wsgi.application"
 
+# La sesión del administrador se lee de memoria y se respalda en la base.
+SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases

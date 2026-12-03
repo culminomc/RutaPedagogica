@@ -1,0 +1,5 @@
+{% if url %}
+<div class="{{ marco }} {{ clase }}"{% if estilo %} style="{{ estilo }}"{% endif %}>
+    <img class="rp-media" src="{{ url }}" alt="{{ alt }}"{% if width %} width="{{ width }}" height="{{ height }}"{% endif %} {% if eager %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+</div>
+{% endif %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static wagtailcore_tags wagtailimages_tags wagtailembeds_tags %}
+{% load static wagtailcore_tags wagtailimages_tags wagtailembeds_tags home_tags %}
 
 {% block title_suffix %}{% endblock %}
 {% block body_class %}template-contenido{% endblock %}
@@ -8,16 +8,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/rutas.css' %}">
+<link rel="stylesheet" href="{% static 'css/medios.css' %}?v=aif2">
 <style>
     .contenido { max-width: 820px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
     .contenido h1 { font-family: "Plus Jakarta Sans", sans-serif; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.1; margin: 0.6rem 0 1rem; }
     .contenido .bajada { font-size: 1.15rem; color: #444; }
     .contenido .cuerpo { font-size: 1.05rem; line-height: 1.65; }
     .contenido .cuerpo img { max-width: 100%; height: auto; border-radius: 1rem; }
-    .contenido .portada { width: 100%; border-radius: 1.4rem; max-height: 420px; object-fit: cover; margin: 1rem 0 1.5rem; }
+    .contenido .portada { width: 100%; border-radius: 1.4rem; margin: 1rem 0 1.5rem; }
+    .contenido-foto { border-radius: 1.4rem; margin: 1rem 0 1.5rem; max-width: 100%; }
     .contenido-nav { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: 1rem 1.25rem; background: #fff; border-bottom: 1px solid #eee; }
     .contenido-nav a { color: #1a1a1a; font-weight: 700; text-decoration: none; }
-    .contenido-video, .contenido-video-file { width: 100%; border-radius: 1.2rem; margin: 1rem 0 1.5rem; background: #111; }
+    .contenido-video { width: 100%; border-radius: 1.2rem; margin: 1rem 0 1.5rem; background: #111; }
+    .contenido-video-file { border-radius: 1.2rem; margin: 1rem 0 1.5rem; background: #111; max-width: 100%; }
     .contenido-video iframe { width: 100%; min-height: 360px; border: 0; border-radius: 1.2rem; }
 </style>
 {% endblock %}
@@ -34,13 +37,12 @@
     <h1>{{ page.title }}</h1>
     {% if page.intro %}<p class="bajada">{{ page.intro }}</p>{% endif %}
     {% if page.imagen %}
-        {% image page.imagen width-1600 as foto %}
-        <img class="portada" src="{{ foto.url }}" alt="{{ page.title }}">
+        {% imagen_publica page.imagen page.imagen_tamano page.imagen_ancho page.imagen_alto page.title "contenido-foto" %}
     {% endif %}
     {% if page.video_url %}
         <div class="contenido-video">{% embed page.video_url %}</div>
     {% elif page.video_archivo %}
-        {% include "home/includes/reproductor.html" with archivo=page.video_archivo clase="contenido-video-file" titulo=page.title %}
+        {% video_publico page.video_archivo page.video_archivo_tamano page.video_archivo_ancho page.video_archivo_alto page.title "contenido-video-file" %}
     {% endif %}
     <div class="cuerpo">{{ page.cuerpo|richtext }}</div>
 </article>

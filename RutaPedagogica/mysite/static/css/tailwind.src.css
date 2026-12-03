@@ -1,0 +1,4 @@
+/* Reconstruir: npx tailwindcss@3.4.17 -c tailwind.config.js -i mysite/static/css/tailwind.src.css -o mysite/static/css/tailwind.css --minify */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

@@ -11,6 +11,8 @@ from wagtail.models import Orderable, Page
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
+from home.presentacion import campo_alto, campo_ancho, campo_tamano, paneles_imagen, paneles_video
+
 
 THEME_CHOICES = [
     ("bio", "Verde · Bioeconomía"),
@@ -39,7 +41,7 @@ HOME_SECTION_CHOICES = [
     ("carrusel", "Carrusel"),
     ("impacto", "Impacto"),
     ("escuelas", "Escuelas"),
-    ("galeria", "Galería y voces"),
+    ("galeria", "Galería de experiencias"),
     ("biblioteca", "Biblioteca"),
     ("contacto", "Contacto"),
 ]
@@ -255,6 +257,9 @@ class HomePage(Page):
         related_name="+",
         verbose_name="imagen de la portada",
     )
+    imagen_portada_tamano = campo_tamano("imagen")
+    imagen_portada_ancho = campo_ancho()
+    imagen_portada_alto = campo_alto()
     video_titulo = models.CharField("título del video", max_length=180, blank=True, default="Video de presentación")
     video_url = models.URLField(
         "video de la portada (YouTube o Vimeo)",
@@ -270,6 +275,9 @@ class HomePage(Page):
         verbose_name="archivo de video de la portada",
         help_text="MP4, WebM o MOV. El tamaño máximo se configura en Ajustes del sitio.",
     )
+    video_archivo_tamano = campo_tamano("video")
+    video_archivo_ancho = campo_ancho()
+    video_archivo_alto = campo_alto()
     color_fondo = models.CharField("color de fondo", max_length=7, default="#fdf6e3")
     color_texto = models.CharField("color de texto", max_length=7, default="#1a1a1a")
     color_verde = models.CharField("color verde", max_length=7, default="#38a169")
@@ -301,13 +309,18 @@ class HomePage(Page):
             ObjectList(
                 [
                     HelpPanel(
-                        heading="Qué se cambia acá",
+                        heading="Toda la página de inicio",
                         content=(
-                            "<p>Logo, colores, imagen y video de la página de inicio. "
-                            "Las fotos del carrusel y de la galería se cargan en sus pestañas. "
-                            "Después de guardar, pulsá <strong>Publicar</strong>.</p>"
+                            "<p>Acá se edita la página completa, de arriba hacia abajo: "
+                            "portada, carrusel, impacto, escuelas, <strong>Galería de experiencias</strong>, "
+                            "rutas, biblioteca y contacto. "
+                            "En la galería, cada fila es una experiencia: foto o video, título y texto. "
+                            "Al lado de cada imagen o video elegís el tamaño y ves una vista previa. "
+                            "El archivo original no se modifica. "
+                            "Después pulsá <strong>Publicar</strong>.</p>"
                         ),
                     ),
+                    FieldPanel("title"),
                     MultiFieldPanel(
                         [
                             FieldPanel("marca_titulo"),
@@ -333,128 +346,136 @@ class HomePage(Page):
                     ),
                     MultiFieldPanel(
                         [
-                            FieldPanel("imagen_portada"),
+                            *paneles_imagen("imagen_portada"),
                             FieldPanel("video_titulo"),
                             FieldPanel("video_url"),
-                            FieldPanel("video_archivo"),
+                            *paneles_video("video_archivo"),
                         ],
                         heading="Imagen y video de la portada",
                     ),
-                ],
-                heading="Imágenes, colores y videos",
-            ),
-            ObjectList(content_panels, heading="Portada"),
-            ObjectList(
-                [
+                    MultiFieldPanel(
+                        [
+                            FieldPanel("eyebrow"),
+                            FieldPanel("headline"),
+                            FieldPanel("headline_highlight"),
+                            FieldPanel("headline_rest"),
+                            FieldPanel("intro"),
+                            FieldPanel("alcance"),
+                            FieldPanel("polos_url"),
+                            FieldPanel("aif_url"),
+                            FieldPanel("mapa_titulo"),
+                            FieldPanel("mapa_ciudades"),
+                        ],
+                        heading="Textos de la portada",
+                    ),
                     HelpPanel(
-                        heading="Cómo reordenar",
+                        heading="Orden de las secciones",
                         content=(
-                            "<p>Arrastrá cada fila para mover la sección de <strong>arriba hacia abajo</strong>. "
-                            "Desmarcá <em>mostrar</em> para ocultarla sin borrar el contenido. "
-                            "Los tres niveles también se reordenan arrastrando.</p>"
+                            "<p>Arrastrá cada fila para mover la sección de arriba hacia abajo. "
+                            "Desmarcá <em>mostrar</em> para ocultarla sin borrar el contenido.</p>"
                         ),
                     ),
-                    InlinePanel("layout_sections", label="Secciones de la página de inicio"),
+                    InlinePanel("layout_sections", label="Orden de las secciones"),
                     FieldPanel("niveles_etiqueta"),
                     FieldPanel("niveles_titulo"),
                     InlinePanel("niveles_home", label="Nivel Inicial, Primario y Secundario"),
-                ],
-                heading="Orden y niveles",
-            ),
-            ObjectList(
-                [
-                    FieldPanel("carrusel_titulo"),
-                    InlinePanel("slides", label="Diapositivas del carrusel"),
-                ],
-                heading="Carrusel",
-            ),
-            ObjectList(
-                [
-                    FieldPanel("impacto_etiqueta"),
-                    FieldPanel("impacto_aviso"),
-                    FieldPanel("impacto_titulo"),
-                    FieldPanel("impacto_texto"),
-                    FieldPanel("cta_texto"),
-                    HelpPanel(
-                        heading="Página Descubrí más",
-                        content=(
-                            "<p>El botón abre la página hija <strong>Descubrí más</strong>. "
-                            "Editá esa página desde el menú lateral y pulsá <strong>Publicar</strong> para ver los cambios en el sitio.</p>"
-                        ),
+                    MultiFieldPanel(
+                        [
+                            FieldPanel("carrusel_titulo"),
+                            InlinePanel("slides", label="Diapositivas del carrusel"),
+                        ],
+                        heading="Carrusel",
                     ),
-                    InlinePanel("metrics", label="Indicadores"),
-                    InlinePanel("city_stats", label="Ciudades"),
-                ],
-                heading="Impacto",
-            ),
-            ObjectList(
-                [
-                    FieldPanel("escuelas_etiqueta"),
-                    FieldPanel("escuelas_titulo"),
-                    FieldPanel("escuelas_texto"),
-                    InlinePanel("schools", label="Escuelas"),
-                ],
-                heading="Escuelas",
-            ),
-            ObjectList(
-                [
-                    FieldPanel("galeria_etiqueta"),
-                    FieldPanel("galeria_titulo"),
-                    FieldPanel("galeria_texto"),
-                    InlinePanel("gallery_items", label="Galería"),
-                    FieldPanel("voces_etiqueta"),
-                    FieldPanel("voces_titulo"),
-                    FieldPanel("instagram_url"),
-                    FieldPanel("instagram_titulo"),
-                    InlinePanel("testimonials", label="Testimonios"),
-                ],
-                heading="Galería y voces",
-            ),
-            ObjectList(
-                [
-                    FieldPanel("rutas_etiqueta"),
-                    FieldPanel("rutas_titulo"),
-                    FieldPanel("rutas_texto"),
-                    HelpPanel(
-                        heading="Páginas de cada ruta",
-                        content=(
-                            "<p>Las tres tarjetas salen de las páginas hijas de tipo <strong>Ruta temática</strong>. "
-                            "Para cambiar textos, descripciones o la progresión, usá el menú lateral "
-                            "(Ruta: Videojuego, Ruta: Datos e IA, Ruta: Biotecnología) y pulsá <strong>Publicar</strong>.</p>"
-                        ),
+                    MultiFieldPanel(
+                        [
+                            FieldPanel("impacto_etiqueta"),
+                            FieldPanel("impacto_aviso"),
+                            FieldPanel("impacto_titulo"),
+                            FieldPanel("impacto_texto"),
+                            FieldPanel("cta_texto"),
+                            HelpPanel(
+                                heading="Página Descubrí más",
+                                content=(
+                                    "<p>El botón abre la página <strong>Descubrí más</strong>. "
+                                    "Esa página se edita desde el menú lateral.</p>"
+                                ),
+                            ),
+                            InlinePanel("metrics", label="Indicadores"),
+                            InlinePanel("city_stats", label="Ciudades"),
+                        ],
+                        heading="Impacto",
+                    ),
+                    MultiFieldPanel(
+                        [
+                            FieldPanel("escuelas_etiqueta"),
+                            FieldPanel("escuelas_titulo"),
+                            FieldPanel("escuelas_texto"),
+                            InlinePanel("schools", label="Escuelas"),
+                        ],
+                        heading="Escuelas",
+                    ),
+                    MultiFieldPanel(
+                        [
+                            FieldPanel("galeria_etiqueta"),
+                            FieldPanel("galeria_titulo"),
+                            FieldPanel("galeria_texto"),
+                            InlinePanel("gallery_items", label="Experiencias de la galería"),
+                            FieldPanel("voces_etiqueta"),
+                            FieldPanel("voces_titulo"),
+                            FieldPanel("instagram_url"),
+                            FieldPanel("instagram_titulo"),
+                            InlinePanel("testimonials", label="Voces del territorio"),
+                        ],
+                        heading="Galería de experiencias",
+                    ),
+                    MultiFieldPanel(
+                        [
+                            FieldPanel("rutas_etiqueta"),
+                            FieldPanel("rutas_titulo"),
+                            FieldPanel("rutas_texto"),
+                            HelpPanel(
+                                heading="Textos de cada ruta",
+                                content=(
+                                    "<p>El título y el texto de esta sección se editan acá. "
+                                    "El contenido de cada tarjeta está en "
+                                    "Ruta: Videojuego, Ruta: Datos e IA y Ruta: Biotecnología.</p>"
+                                ),
+                            ),
+                        ],
+                        heading="Las 3 rutas",
+                    ),
+                    MultiFieldPanel(
+                        [
+                            FieldPanel("biblioteca_etiqueta"),
+                            FieldPanel("biblioteca_titulo"),
+                            FieldPanel("biblioteca_texto"),
+                            FieldPanel("campus_url"),
+                            FieldPanel("campus_titulo"),
+                            FieldPanel("campus_texto"),
+                            FieldPanel("pitch_titulo"),
+                            FieldPanel("pitch_texto"),
+                            FieldPanel("pitch_cuerpo"),
+                            FieldPanel("informe"),
+                            InlinePanel("resources", label="Materiales"),
+                        ],
+                        heading="Biblioteca",
+                    ),
+                    MultiFieldPanel(
+                        [
+                            FieldPanel("contacto_titulo"),
+                            FieldPanel("contacto_texto"),
+                            FieldPanel("email"),
+                            FieldPanel("sede_ushuaia"),
+                            FieldPanel("sede_rio_grande"),
+                            FieldPanel("formulario_titulo"),
+                            FieldPanel("formulario_texto"),
+                            FieldPanel("redes_titulo"),
+                            InlinePanel("social_links", label="Redes y sitios"),
+                        ],
+                        heading="Contacto",
                     ),
                 ],
-                heading="Rutas",
-            ),
-            ObjectList(
-                [
-                    FieldPanel("biblioteca_etiqueta"),
-                    FieldPanel("biblioteca_titulo"),
-                    FieldPanel("biblioteca_texto"),
-                    FieldPanel("campus_url"),
-                    FieldPanel("campus_titulo"),
-                    FieldPanel("campus_texto"),
-                    FieldPanel("pitch_titulo"),
-                    FieldPanel("pitch_texto"),
-                    FieldPanel("pitch_cuerpo"),
-                    FieldPanel("informe"),
-                    InlinePanel("resources", label="Materiales"),
-                ],
-                heading="Biblioteca",
-            ),
-            ObjectList(
-                [
-                    FieldPanel("contacto_titulo"),
-                    FieldPanel("contacto_texto"),
-                    FieldPanel("email"),
-                    FieldPanel("sede_ushuaia"),
-                    FieldPanel("sede_rio_grande"),
-                    FieldPanel("formulario_titulo"),
-                    FieldPanel("formulario_texto"),
-                    FieldPanel("redes_titulo"),
-                    InlinePanel("social_links", label="Redes y sitios"),
-                ],
-                heading="Contacto",
+                heading="Página completa",
             ),
             ObjectList(Page.promote_panels, heading="Promoción"),
             ObjectList(Page.settings_panels, heading="Ajustes"),
@@ -509,11 +530,30 @@ class HomePage(Page):
         return [(city, grouped[city]) for city in order if city in grouped]
 
     def get_context(self, request, *args, **kwargs):
+        from django.db.models import prefetch_related_objects
+
         context = super().get_context(request, *args, **kwargs)
         context["city_choices"] = CITY_CHOICES
         context["enviado"] = request.GET.get("enviado")
+        # Una sola lectura por relación. La plantilla recorre estas listas más de una vez.
+        prefetch_related_objects(
+            [self],
+            "layout_sections",
+            "niveles_home",
+            "slides",
+            "metrics",
+            "city_stats",
+            "schools",
+            "gallery_items",
+            "testimonials",
+            "resources",
+            "social_links",
+        )
         context["rutas_paginas"] = list(
-            RutaTematicaPage.objects.child_of(self).live().order_by("path")
+            RutaTematicaPage.objects.child_of(self)
+            .live()
+            .order_by("path")
+            .prefetch_related("niveles")
         )
         descubri = DescubriMasPage.objects.child_of(self).live().first()
         context["descubri_url"] = descubri.url if descubri else "/descubri-mas/"
@@ -546,6 +586,9 @@ class ContenidoPage(Page):
         related_name="+",
         verbose_name="imagen principal",
     )
+    imagen_tamano = campo_tamano("imagen")
+    imagen_ancho = campo_ancho()
+    imagen_alto = campo_alto()
     video_url = models.URLField(
         "video embebido (YouTube o Vimeo)",
         blank=True,
@@ -560,12 +603,15 @@ class ContenidoPage(Page):
         verbose_name="archivo de video",
         help_text="Subí un MP4, WebM o MOV desde Documentos. El tamaño máximo se configura en Ajustes del sitio.",
     )
+    video_archivo_tamano = campo_tamano("video")
+    video_archivo_ancho = campo_ancho()
+    video_archivo_alto = campo_alto()
 
     content_panels = Page.content_panels + [
         FieldPanel("intro"),
-        FieldPanel("imagen"),
+        *paneles_imagen("imagen"),
         FieldPanel("video_url"),
-        FieldPanel("video_archivo"),
+        *paneles_video("video_archivo"),
         FieldPanel("cuerpo"),
     ]
 
@@ -609,6 +655,9 @@ class RutaTematicaPage(Page):
         verbose_name="video de la página",
         help_text="Elegí el video que ya está en Documentos. Después pulsá Publicar.",
     )
+    video_archivo_tamano = campo_tamano("video")
+    video_archivo_ancho = campo_ancho()
+    video_archivo_alto = campo_alto()
 
     content_panels = Page.content_panels + [
         MultiFieldPanel(
@@ -618,7 +667,7 @@ class RutaTematicaPage(Page):
                 FieldPanel("summary"),
                 FieldPanel("theme"),
                 FieldPanel("icon"),
-                FieldPanel("video_archivo"),
+                *paneles_video("video_archivo"),
             ],
             heading="Encabezado de la ruta",
         ),
@@ -635,11 +684,13 @@ class RutaTematicaPage(Page):
         verbose_name_plural = "Rutas temáticas"
 
     def get_context(self, request, *args, **kwargs):
+        from django.db.models import prefetch_related_objects
+
         context = super().get_context(request, *args, **kwargs)
-        mostrada = self
         if getattr(request, "user", None) and request.user.is_staff:
-            mostrada = self.get_latest_revision_as_object()
-            context["page"] = mostrada
+            context["page"] = self.get_latest_revision_as_object()
+        else:
+            prefetch_related_objects([self], "niveles", "bloques")
         parent = self.get_parent()
         context["home"] = parent.specific if parent else None
         context["otras_rutas"] = RutaTematicaPage.objects.live().sibling_of(self, inclusive=False)
@@ -668,6 +719,9 @@ class RutaBloque(Orderable):
         related_name="+",
         verbose_name="imagen",
     )
+    imagen_tamano = campo_tamano("imagen")
+    imagen_ancho = campo_ancho()
+    imagen_alto = campo_alto()
     video_archivo = models.ForeignKey(
         "wagtaildocs.Document",
         null=True,
@@ -677,13 +731,16 @@ class RutaBloque(Orderable):
         verbose_name="video",
         help_text="Elegí el video que ya está en Documentos.",
     )
+    video_archivo_tamano = campo_tamano("video")
+    video_archivo_ancho = campo_ancho()
+    video_archivo_alto = campo_alto()
     panels = [
         FieldPanel("titulo"),
         FieldPanel("texto"),
         FieldPanel("enlace"),
         FieldPanel("enlace_texto"),
-        FieldPanel("imagen"),
-        FieldPanel("video_archivo"),
+        *paneles_imagen("imagen"),
+        *paneles_video("video_archivo"),
     ]
 
 
@@ -700,6 +757,9 @@ class DescubriMasPage(Page):
         related_name="+",
         verbose_name="imagen principal",
     )
+    imagen_tamano = campo_tamano("imagen")
+    imagen_ancho = campo_ancho()
+    imagen_alto = campo_alto()
     video_archivo = models.ForeignKey(
         "wagtaildocs.Document",
         null=True,
@@ -709,11 +769,14 @@ class DescubriMasPage(Page):
         verbose_name="video de la página",
         help_text="Elegí el video que ya está en Documentos. Después pulsá Publicar.",
     )
+    video_archivo_tamano = campo_tamano("video")
+    video_archivo_ancho = campo_ancho()
+    video_archivo_alto = campo_alto()
 
     content_panels = Page.content_panels + [
         FieldPanel("intro"),
-        FieldPanel("imagen"),
-        FieldPanel("video_archivo"),
+        *paneles_imagen("imagen"),
+        *paneles_video("video_archivo"),
         FieldPanel("cuerpo"),
         InlinePanel("bloques", label="Bloques de contenido"),
     ]
@@ -727,9 +790,13 @@ class DescubriMasPage(Page):
         verbose_name_plural = "Páginas Descubrí más"
 
     def get_context(self, request, *args, **kwargs):
+        from django.db.models import prefetch_related_objects
+
         context = super().get_context(request, *args, **kwargs)
         if getattr(request, "user", None) and request.user.is_staff:
             context["page"] = self.get_latest_revision_as_object()
+        else:
+            prefetch_related_objects([self], "bloques")
         parent = self.get_parent()
         home = parent.specific if parent else None
         context["home"] = home
@@ -754,6 +821,9 @@ class ExplorarBloque(Orderable):
         related_name="+",
         verbose_name="imagen",
     )
+    imagen_tamano = campo_tamano("imagen")
+    imagen_ancho = campo_ancho()
+    imagen_alto = campo_alto()
     video_archivo = models.ForeignKey(
         "wagtaildocs.Document",
         null=True,
@@ -763,13 +833,16 @@ class ExplorarBloque(Orderable):
         verbose_name="video",
         help_text="Elegí el video que ya está en Documentos.",
     )
+    video_archivo_tamano = campo_tamano("video")
+    video_archivo_ancho = campo_ancho()
+    video_archivo_alto = campo_alto()
     panels = [
         FieldPanel("titulo"),
         FieldPanel("texto"),
         FieldPanel("enlace"),
         FieldPanel("enlace_texto"),
-        FieldPanel("imagen"),
-        FieldPanel("video_archivo"),
+        *paneles_imagen("imagen"),
+        *paneles_video("video_archivo"),
     ]
 
 
@@ -830,6 +903,9 @@ class HeroSlide(Orderable):
         related_name="+",
         verbose_name="foto",
     )
+    image_tamano = campo_tamano("imagen")
+    image_ancho = campo_ancho()
+    image_alto = campo_alto()
     video_url = models.URLField("video (YouTube o Vimeo)", blank=True)
     video_archivo = models.ForeignKey(
         "wagtaildocs.Document",
@@ -839,12 +915,15 @@ class HeroSlide(Orderable):
         related_name="+",
         verbose_name="archivo de video",
     )
+    video_archivo_tamano = campo_tamano("video")
+    video_archivo_ancho = campo_ancho()
+    video_archivo_alto = campo_alto()
     panels = [
         FieldPanel("title"),
         FieldPanel("theme"),
-        FieldPanel("image"),
+        *paneles_imagen("image"),
         FieldPanel("video_url"),
-        FieldPanel("video_archivo"),
+        *paneles_video("video_archivo"),
     ]
 
     @property
@@ -912,6 +991,9 @@ class GalleryItem(Orderable):
         related_name="+",
         verbose_name="foto",
     )
+    image_tamano = campo_tamano("imagen")
+    image_ancho = campo_ancho()
+    image_alto = campo_alto()
     video_archivo = models.ForeignKey(
         "wagtaildocs.Document",
         null=True,
@@ -920,13 +1002,16 @@ class GalleryItem(Orderable):
         related_name="+",
         verbose_name="video",
     )
+    video_archivo_tamano = campo_tamano("video")
+    video_archivo_ancho = campo_ancho()
+    video_archivo_alto = campo_alto()
     panels = [
         FieldPanel("badge"),
         FieldPanel("title"),
         FieldPanel("caption"),
         FieldPanel("theme"),
-        FieldPanel("image"),
-        FieldPanel("video_archivo"),
+        *paneles_imagen("image"),
+        *paneles_video("video_archivo"),
     ]
 
 
@@ -1015,7 +1100,11 @@ class Resource(Orderable):
         on_delete=models.SET_NULL,
         related_name="+",
         verbose_name="archivo",
+        help_text="Si es un video, el tamaño de abajo define cómo se reproduce en la biblioteca.",
     )
+    document_tamano = campo_tamano("video")
+    document_ancho = campo_ancho()
+    document_alto = campo_alto()
     panels = [
         FieldPanel("title"),
         FieldPanel("level"),
@@ -1023,7 +1112,7 @@ class Resource(Orderable):
         FieldPanel("kind"),
         FieldPanel("description"),
         FieldPanel("theme"),
-        FieldPanel("document"),
+        *paneles_video("document"),
     ]
 
 

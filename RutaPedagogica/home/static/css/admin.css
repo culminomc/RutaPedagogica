@@ -167,3 +167,41 @@
 .w-panel-upgrade {
     display: none;
 }
+
+.w-panel__wrapper.rp-medida:not(.is-on) {
+    display: none;
+}
+
+.rp-vista {
+    margin-top: 0.75rem;
+    padding: 0.8rem;
+    background: #fdf6e3;
+    border: 1px dashed rgba(26, 26, 26, 0.2);
+    border-radius: 0.9rem;
+}
+
+.rp-vista-nota,
+.rp-vista-vacio {
+    margin: 0 0 0.55rem;
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+
+.rp-vista-vacio {
+    margin: 0;
+    color: #444;
+}
+
+.rp-vista .rp-marco:not(.rp-marco--original) .rp-media {
+    width: 100%;
+    height: auto;
+    max-height: 280px;
+    object-fit: contain;
+}
+
+.rp-vista .rp-marco--original .rp-media {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 280px;
+}

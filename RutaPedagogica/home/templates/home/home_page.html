@@ -9,24 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-    tailwind.config = {
-        theme: {
-            extend: {
-                colors: {
-                    cream: "#fdf6e3",
-                    ink: "#1a1a1a",
-                },
-                fontFamily: {
-                    sans: ["Inter", "system-ui", "sans-serif"],
-                    display: ["Plus Jakarta Sans", "system-ui", "sans-serif"],
-                },
-            },
-        },
-    };
-</script>
+<link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=aif1">
 <link rel="stylesheet" href="{% static 'css/rutas.css' %}">
+<link rel="stylesheet" href="{% static 'css/medios.css' %}?v=aif2">
 <style>
     body.template-rutas, .bg-cream { background: {{ page.fondo_css }}; }
     .text-ink, .text-dark { color: {{ page.texto_css }}; }
@@ -125,12 +110,11 @@
                 {% if page.imagen_portada or page.video_archivo or page.video_embed %}
                 <div class="mt-8 overflow-hidden rounded-[2rem] bg-ink text-white">
                     {% if page.video_archivo %}
-                    {% include "home/includes/reproductor.html" with archivo=page.video_archivo clase="w-full max-h-[520px] bg-black" titulo=page.video_titulo %}
+                    {% video_publico page.video_archivo page.video_archivo_tamano page.video_archivo_ancho page.video_archivo_alto page.video_titulo %}
                     {% elif page.video_embed %}
                     <iframe src="{{ page.video_embed }}" class="w-full aspect-video" title="{{ page.video_titulo }}" allowfullscreen></iframe>
                     {% elif page.imagen_portada %}
-                        {% image page.imagen_portada fill-1400x788 as portada %}
-                        <img src="{{ portada.url }}" alt="{{ page.video_titulo }}" class="w-full max-h-[520px] object-cover">
+                        {% imagen_publica page.imagen_portada page.imagen_portada_tamano page.imagen_portada_ancho page.imagen_portada_alto page.video_titulo "" "si" %}
                     {% endif %}
                     {% if page.video_titulo %}<p class="px-5 py-4 font-display font-extrabold text-xl">{{ page.video_titulo }}</p>{% endif %}
                 </div>
@@ -151,21 +135,25 @@
                 <div class="relative overflow-hidden rounded-[2rem] bg-ink text-white min-h-[280px]">
                     {% for slide in page.slides.all %}
                     <div class="slide {% if forloop.first %}active{% endif %}" data-title="{{ slide.title }}">
+                        {% if slide.video_archivo %}
+                            {% video_publico slide.video_archivo slide.video_archivo_tamano slide.video_archivo_ancho slide.video_archivo_alto slide.title "rp-espacio-controles" %}
+                        {% elif slide.video_embed %}
                         <div class="relative min-h-[320px] md:min-h-[420px]">
-                            {% if slide.video_archivo %}
-                                {% include "home/includes/reproductor.html" with archivo=slide.video_archivo clase="absolute inset-0 w-full h-full object-cover bg-black" titulo=slide.title %}
-                            {% elif slide.video_embed %}
-                                <iframe src="{{ slide.video_embed }}" class="absolute inset-0 w-full h-full" title="{{ slide.title }}" allowfullscreen></iframe>
-                            {% elif slide.image %}
-                                {% image slide.image fill-1400x788 as foto %}
-                                <img src="{{ foto.url }}" alt="{{ slide.title }}" class="absolute inset-0 w-full h-full object-cover">
-                            {% endif %}
-                            {% if not slide.video_archivo and not slide.video_embed %}
-                            <div class="absolute inset-0 theme-bg" data-theme="{{ slide.theme }}" {% if slide.image %}style="opacity:.35"{% endif %}></div>
+                            <iframe src="{{ slide.video_embed }}" class="absolute inset-0 w-full h-full" title="{{ slide.title }}" allowfullscreen></iframe>
+                        </div>
+                        {% elif slide.image %}
+                        <div class="relative">
+                            {% imagen_publica slide.image slide.image_tamano slide.image_ancho slide.image_alto slide.title %}
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent pointer-events-none"></div>
+                            <p class="absolute left-6 right-6 bottom-16 md:bottom-8 text-2xl md:text-4xl font-display font-extrabold leading-tight">{{ slide.title }}</p>
+                        </div>
+                        {% else %}
+                        <div class="relative min-h-[320px] md:min-h-[420px]">
+                            <div class="absolute inset-0 theme-bg" data-theme="{{ slide.theme }}"></div>
                             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"></div>
                             <p class="absolute left-6 right-6 bottom-16 md:bottom-8 text-2xl md:text-4xl font-display font-extrabold leading-tight">{{ slide.title }}</p>
-                            {% endif %}
                         </div>
+                        {% endif %}
                     </div>
                     {% endfor %}
                     <div class="absolute bottom-4 left-0 right-0 flex items-center justify-center gap-3">
@@ -260,14 +248,13 @@
                 <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {% for item in page.gallery_items.all %}
                     <article class="overflow-hidden rounded-3xl border border-black/5 bg-white">
-                        <div class="relative h-44 theme-bg" data-theme="{{ item.theme }}">
-                            {% if item.video_archivo %}
-                                {% include "home/includes/reproductor.html" with archivo=item.video_archivo clase="absolute inset-0 w-full h-full object-cover bg-black" titulo=item.title %}
-                            {% elif item.image %}
-                                {% image item.image fill-800x480 as foto %}
-                                <img src="{{ foto.url }}" alt="{{ item.title }}" class="absolute inset-0 w-full h-full object-cover">
-                            {% endif %}
-                        </div>
+                        {% if item.video_archivo %}
+                            {% video_publico item.video_archivo item.video_archivo_tamano item.video_archivo_ancho item.video_archivo_alto item.title %}
+                        {% elif item.image %}
+                            {% imagen_publica item.image item.image_tamano item.image_ancho item.image_alto item.title %}
+                        {% else %}
+                        <div class="relative h-44 theme-bg" data-theme="{{ item.theme }}"></div>
+                        {% endif %}
                         <div class="p-5">
                             <p class="text-xs font-bold tracking-wider theme-text" data-theme="{{ item.theme }}">{{ item.badge|upper }}</p>
                             <h3 class="font-display font-extrabold text-xl mt-1">{{ item.title }}</h3>
@@ -369,7 +356,7 @@
                         <p class="text-sm text-neutral-600 mt-2">{{ resource.description }}</p>
                         {% if resource.document %}
                         {% if resource.document|es_video_doc %}
-                        {% include "home/includes/reproductor.html" with archivo=resource.document clase="mt-3 w-full max-h-64 rounded-2xl bg-black" titulo=resource.title %}
+                        {% video_publico resource.document resource.document_tamano resource.document_ancho resource.document_alto resource.title "mt-3 rounded-2xl" %}
                         {% endif %}
                         <a href="{{ resource.document.url }}" download class="inline-flex items-center gap-1 mt-3 font-semibold text-ink">Descargar <i class="ph ph-download-simple"></i></a>
                         {% endif %}

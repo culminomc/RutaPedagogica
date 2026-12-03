@@ -67,6 +67,9 @@ def build_sqlserver_database(
     else:
         config["USER"] = user
         config["PASSWORD"] = password
+    # Reutiliza la conexión. Cada ida nueva a SQL Server cuesta una décima de segundo.
+    config["CONN_MAX_AGE"] = int(os.environ.get("MSSQL_CONN_MAX_AGE", "60"))
+    config["CONN_HEALTH_CHECKS"] = True
     return config
 
 

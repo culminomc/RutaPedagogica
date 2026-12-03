@@ -12,9 +12,7 @@
         capa.setAttribute("aria-busy", "false");
     }
 
-    window.addEventListener("load", function () {
-        window.setTimeout(ocultar, 220);
-    });
+    window.addEventListener("load", ocultar);
     window.addEventListener("pageshow", function (evento) {
         if (evento.persisted) ocultar();
     });
@@ -28,12 +26,7 @@
         if (enlace.target === "_blank" || enlace.hasAttribute("download")) return;
         var href = enlace.getAttribute("href") || "";
         if (!href || href.indexOf("javascript:") === 0 || href.indexOf("mailto:") === 0 || href.indexOf("tel:") === 0) return;
-        if (href.charAt(0) === "#") {
-            if (href.length < 2) return;
-            mostrar();
-            window.setTimeout(ocultar, 480);
-            return;
-        }
+        if (href.charAt(0) === "#") return;
         var destino;
         try {
             destino = new URL(enlace.href, window.location.href);
@@ -41,12 +34,7 @@
             return;
         }
         if (destino.origin !== window.location.origin) return;
-        if (destino.pathname === window.location.pathname && destino.search === window.location.search) {
-            if (!destino.hash) return;
-            mostrar();
-            window.setTimeout(ocultar, 480);
-            return;
-        }
+        if (destino.pathname === window.location.pathname && destino.search === window.location.search) return;
         mostrar();
     });
 

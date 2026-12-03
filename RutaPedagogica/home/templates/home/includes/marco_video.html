@@ -1,0 +1,5 @@
+{% if url %}
+<div class="{{ marco }} {{ clase }}"{% if estilo %} style="{{ estilo }}"{% endif %}>
+    <video class="rp-media" src="{{ url }}" controls playsinline preload="metadata"{% if titulo %} title="{{ titulo }}"{% endif %}></video>
+</div>
+{% endif %}
