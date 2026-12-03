@@ -29,6 +29,12 @@ _VALIDOS = {
     "imagen": {clave for clave, _texto in TAMANOS_IMAGEN},
     "video": {clave for clave, _texto in TAMANOS_VIDEO},
 }
+ALINEACIONES = [
+    ("izquierda", "Izquierda"),
+    ("centro", "Centro"),
+    ("derecha", "Derecha"),
+]
+
 _DEFECTO = {"imagen": "grande", "video": "completo"}
 _MENSAJE_MEDIDA = "Usá un número entre 40 y 2400."
 
@@ -70,6 +76,16 @@ def campo_ancho():
     )
 
 
+def campo_alineacion():
+    return models.CharField(
+        "alineación",
+        max_length=20,
+        choices=ALINEACIONES,
+        default="centro",
+        help_text="Si el contenido es más angosto que la página, se apoya a la izquierda, al centro o a la derecha.",
+    )
+
+
 def campo_alto():
     return models.PositiveIntegerField(
         "alto máximo (px)",
@@ -96,6 +112,7 @@ def paneles_imagen(campo):
         FieldPanel(f"{campo}_tamano", widget=SelectorTamano("imagen")),
         FieldPanel(f"{campo}_ancho", classname="rp-medida"),
         FieldPanel(f"{campo}_alto", classname="rp-medida"),
+        FieldPanel(f"{campo}_alineacion"),
     ]
 
 
@@ -105,6 +122,7 @@ def paneles_video(campo="video_archivo"):
         FieldPanel(f"{campo}_tamano", widget=SelectorTamano("video")),
         FieldPanel(f"{campo}_ancho", classname="rp-medida"),
         FieldPanel(f"{campo}_alto", classname="rp-medida"),
+        FieldPanel(f"{campo}_alineacion"),
     ]
 
 
@@ -127,6 +145,12 @@ def normalizar(tamano, tipo):
 
 def clase_marco(tamano, tipo):
     return f"rp-marco rp-marco--{normalizar(tamano, tipo)}"
+
+
+def clase_alineacion(valor):
+    if valor not in {"izquierda", "centro", "derecha"}:
+        valor = "centro"
+    return f"rp-alinea--{valor}"
 
 
 def estilo_marco(tamano, ancho, alto, tipo):

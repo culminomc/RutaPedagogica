@@ -25,7 +25,7 @@ class GuiaPanel(Component):
                     <li><strong>Página de inicio:</strong> menú lateral → Página de inicio. El formulario es la página completa: portada, carrusel, escuelas, Galería de experiencias, biblioteca y contacto. En la galería, cada fila es una experiencia. Después, Publicar.</li>
                     <li><strong>Las 3 rutas:</strong> en el menú lateral, “Ruta: Videojuego”, “Ruta: Datos e IA” y “Ruta: Biotecnología”. En <em>video de la página</em>, o en cada bloque, elegí el video que ya está en Documentos. Después, Publicar.</li>
                     <li><strong>Descubrí más:</strong> menú lateral → Descubrí más. Ese es el contenido del botón naranja de la portada.</li>
-                    <li><strong>Archivos:</strong> Imágenes y Documentos. Un video (MP4, WebM, MOV) se sube en Documentos. En la biblioteca, la portada, el carrusel y la galería se reproduce en la página. Al lado de cada imagen o video se elige el tamaño y hay una vista previa; el archivo original no se modifica. El peso máximo se cambia en Ajustes de carga y videos.</li>
+                    <li><strong>Archivos:</strong> Imágenes y Documentos. Un video (MP4, WebM, MOV) se sube en Documentos. En la página, cada imagen o video es un bloque: se arrastra para cambiarlo de lugar, y adentro se elige el tamaño y si queda a la izquierda, al centro o a la derecha. El archivo original no se modifica. El peso máximo se cambia en Ajustes de carga y videos.</li>
                     <li><strong>Usuarios:</strong> Configuración → Usuarios. Al crear una cuenta elegí el perfil: Administrador, Carga o Visor.</li>
                     <li><strong>Consultas del formulario:</strong> Consultas de Vinculación Educativa.</li>
                 </ol>
@@ -42,7 +42,7 @@ def agregar_guia(request, panels):
 @hooks.register("insert_global_admin_css")
 def css_del_admin():
     return format_html(
-        '<link rel="stylesheet" href="{}?v=aif2"><link rel="stylesheet" href="{}?v=aif3"><link rel="stylesheet" href="{}?v=aif7">',
+        '<link rel="stylesheet" href="{}?v=aif3"><link rel="stylesheet" href="{}?v=aif3"><link rel="stylesheet" href="{}?v=aif7">',
         static("css/medios.css"),
         static("css/asistente.css"),
         static("css/admin.css"),
@@ -54,7 +54,7 @@ def js_del_admin():
     salir = reverse("wagtailadmin_logout")
     return mark_safe(
         f'<script src="{static("js/asistente.js")}?v=aif4" defer></script>'
-        f'<script src="{static("js/presentacion.js")}?v=aif1" defer></script>'
+        f'<script src="{static("js/presentacion.js")}?v=aif2" defer></script>'
         "<script>document.addEventListener('DOMContentLoaded',function(){"
         "var zona=document.getElementById('w-slim-header-buttons');"
         "if(!zona||document.querySelector('.rp-salir-btn'))return;"

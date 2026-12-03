@@ -83,9 +83,9 @@
         marco.appendChild(aviso);
     }
 
-    function aplicarMarco(marco, select, ancho, alto) {
+    function aplicarMarco(marco, select, ancho, alto, alineacion) {
         var valor = select.value || "";
-        marco.className = "rp-marco rp-marco--" + valor;
+        marco.className = "rp-marco rp-marco--" + valor + " rp-alinea--" + ((alineacion && alineacion.value) || "centro");
         marco.style.removeProperty("--rp-ancho");
         marco.style.removeProperty("--rp-alto");
         if (valor === "personalizado") {
@@ -96,14 +96,17 @@
         }
     }
 
-    function notaDe(select, ancho, alto) {
+    function notaDe(select, ancho, alto, alineacion) {
         var tipo = select.getAttribute("data-rp-tamano") || "imagen";
         if (select.value === "personalizado") {
             var altoTxt = alto && parseInt(alto.value, 10) >= 40 ? ", alto máximo " + numero(alto, 40) + " px" : ", alto según el archivo";
-            return "Personalizado: " + numero(ancho, 640) + " px de ancho" + altoTxt + ". No se deforma.";
+            var ladoPersonal = alineacion && alineacion.selectedOptions.length ? " Alineación: " + alineacion.selectedOptions[0].text + "." : "";
+            return "Personalizado: " + numero(ancho, 640) + " px de ancho" + altoTxt + ". No se deforma." + ladoPersonal;
         }
         var mapa = NOTAS[tipo] || {};
-        return mapa[select.value] || "Vista previa del tamaño en la página.";
+        var base = mapa[select.value] || "Vista previa del tamaño en la página.";
+        var lado = alineacion && alineacion.selectedOptions.length ? alineacion.selectedOptions[0].text : "";
+        return lado ? base + " Alineación: " + lado + "." : base;
     }
 
     function mostrarImagen(marco, input) {
@@ -153,6 +156,7 @@
         var ancho = porNombre(campo(select, "_ancho"));
         var alto = porNombre(campo(select, "_alto"));
         var archivo = porNombre(campo(select, ""));
+        var alineacion = porNombre(campo(select, "_alineacion"));
         [ancho, alto].forEach(function (input) {
             if (!input) return;
             var fila = filaMedida(input);
@@ -163,14 +167,15 @@
             ancho && ancho.value,
             alto && alto.value,
             archivo && archivo.value,
+            alineacion && alineacion.value,
             archivo && (imagenElegida(archivo) || {}).src
         ].join("|");
         if (select.dataset.rpFirma === firma && select.dataset.rpListo === "1") return;
         select.dataset.rpFirma = firma;
         var vista = asegurar(select);
-        vista.querySelector(".rp-vista-nota").textContent = notaDe(select, ancho, alto);
+        vista.querySelector(".rp-vista-nota").textContent = notaDe(select, ancho, alto, alineacion);
         var marco = vista.querySelector(".rp-vista-marco");
-        aplicarMarco(marco, select, ancho, alto);
+        aplicarMarco(marco, select, ancho, alto, alineacion);
         if ((select.getAttribute("data-rp-tamano") || "imagen") === "video") mostrarVideo(marco, archivo);
         else mostrarImagen(marco, archivo);
         select.dataset.rpListo = "1";
@@ -186,6 +191,11 @@
             input.dataset.rpEscucha = "1";
             input.addEventListener("input", function () { actualizar(select); });
         });
+        var alineacion = porNombre(campo(select, "_alineacion"));
+        if (alineacion && alineacion.dataset.rpEscucha !== "1") {
+            alineacion.dataset.rpEscucha = "1";
+            alineacion.addEventListener("change", function () { actualizar(select); });
+        }
         actualizar(select);
     }
 

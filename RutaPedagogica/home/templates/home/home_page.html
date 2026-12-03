@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=aif1">
 <link rel="stylesheet" href="{% static 'css/rutas.css' %}">
-<link rel="stylesheet" href="{% static 'css/medios.css' %}?v=aif2">
+<link rel="stylesheet" href="{% static 'css/medios.css' %}?v=aif3">
 <style>
     body.template-rutas, .bg-cream { background: {{ page.fondo_css }}; }
     .text-ink, .text-dark { color: {{ page.texto_css }}; }
@@ -110,11 +110,11 @@
                 {% if page.imagen_portada or page.video_archivo or page.video_embed %}
                 <div class="mt-8 overflow-hidden rounded-[2rem] bg-ink text-white">
                     {% if page.video_archivo %}
-                    {% video_publico page.video_archivo page.video_archivo_tamano page.video_archivo_ancho page.video_archivo_alto page.video_titulo %}
+                    {% video_publico page.video_archivo page.video_archivo_tamano page.video_archivo_ancho page.video_archivo_alto page.video_titulo "" page.video_archivo_alineacion %}
                     {% elif page.video_embed %}
                     <iframe src="{{ page.video_embed }}" class="w-full aspect-video" title="{{ page.video_titulo }}" allowfullscreen></iframe>
                     {% elif page.imagen_portada %}
-                        {% imagen_publica page.imagen_portada page.imagen_portada_tamano page.imagen_portada_ancho page.imagen_portada_alto page.video_titulo "" "si" %}
+                        {% imagen_publica page.imagen_portada page.imagen_portada_tamano page.imagen_portada_ancho page.imagen_portada_alto page.video_titulo "" "si" page.imagen_portada_alineacion %}
                     {% endif %}
                     {% if page.video_titulo %}<p class="px-5 py-4 font-display font-extrabold text-xl">{{ page.video_titulo }}</p>{% endif %}
                 </div>
@@ -136,14 +136,14 @@
                     {% for slide in page.slides.all %}
                     <div class="slide {% if forloop.first %}active{% endif %}" data-title="{{ slide.title }}">
                         {% if slide.video_archivo %}
-                            {% video_publico slide.video_archivo slide.video_archivo_tamano slide.video_archivo_ancho slide.video_archivo_alto slide.title "rp-espacio-controles" %}
+                            {% video_publico slide.video_archivo slide.video_archivo_tamano slide.video_archivo_ancho slide.video_archivo_alto slide.title "rp-espacio-controles" slide.video_archivo_alineacion %}
                         {% elif slide.video_embed %}
                         <div class="relative min-h-[320px] md:min-h-[420px]">
                             <iframe src="{{ slide.video_embed }}" class="absolute inset-0 w-full h-full" title="{{ slide.title }}" allowfullscreen></iframe>
                         </div>
                         {% elif slide.image %}
                         <div class="relative">
-                            {% imagen_publica slide.image slide.image_tamano slide.image_ancho slide.image_alto slide.title %}
+                            {% imagen_publica slide.image slide.image_tamano slide.image_ancho slide.image_alto slide.title "" "" slide.image_alineacion %}
                             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent pointer-events-none"></div>
                             <p class="absolute left-6 right-6 bottom-16 md:bottom-8 text-2xl md:text-4xl font-display font-extrabold leading-tight">{{ slide.title }}</p>
                         </div>
@@ -249,9 +249,9 @@
                     {% for item in page.gallery_items.all %}
                     <article class="overflow-hidden rounded-3xl border border-black/5 bg-white">
                         {% if item.video_archivo %}
-                            {% video_publico item.video_archivo item.video_archivo_tamano item.video_archivo_ancho item.video_archivo_alto item.title %}
+                            {% video_publico item.video_archivo item.video_archivo_tamano item.video_archivo_ancho item.video_archivo_alto item.title "" item.video_archivo_alineacion %}
                         {% elif item.image %}
-                            {% imagen_publica item.image item.image_tamano item.image_ancho item.image_alto item.title %}
+                            {% imagen_publica item.image item.image_tamano item.image_ancho item.image_alto item.title "" "" item.image_alineacion %}
                         {% else %}
                         <div class="relative h-44 theme-bg" data-theme="{{ item.theme }}"></div>
                         {% endif %}
@@ -356,7 +356,7 @@
                         <p class="text-sm text-neutral-600 mt-2">{{ resource.description }}</p>
                         {% if resource.document %}
                         {% if resource.document|es_video_doc %}
-                        {% video_publico resource.document resource.document_tamano resource.document_ancho resource.document_alto resource.title "mt-3 rounded-2xl" %}
+                        {% video_publico resource.document resource.document_tamano resource.document_ancho resource.document_alto resource.title "mt-3 rounded-2xl" resource.document_alineacion %}
                         {% endif %}
                         <a href="{{ resource.document.url }}" download class="inline-flex items-center gap-1 mt-3 font-semibold text-ink">Descargar <i class="ph ph-download-simple"></i></a>
                         {% endif %}
@@ -378,6 +378,13 @@
                 {% if page.informe %}
                 <a href="{{ page.informe.url }}" class="inline-flex items-center gap-2 mt-6 font-semibold text-ink">Descargar informe oficial <i class="ph ph-file-pdf"></i></a>
                 {% endif %}
+            </div>
+        </section>
+
+        {% elif seccion.clave == "libre" and page.piezas %}
+        <section class="bg-cream py-12">
+            <div class="max-w-6xl mx-auto px-4 space-y-6">
+                {% include "home/includes/piezas.html" with piezas=page.piezas clase_texto="route-card-3d bg-white rounded-[2rem] border border-neutral-200/90 p-6 sm:p-8 seccion-rich" %}
             </div>
         </section>
 

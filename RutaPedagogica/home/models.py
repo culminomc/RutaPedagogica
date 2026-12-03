@@ -11,7 +11,8 @@ from wagtail.models import Orderable, Page
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
-from home.presentacion import campo_alto, campo_ancho, campo_tamano, paneles_imagen, paneles_video
+from home.bloques import campo_piezas
+from home.presentacion import campo_alineacion, campo_alto, campo_ancho, campo_tamano, paneles_imagen, paneles_video
 
 
 THEME_CHOICES = [
@@ -42,6 +43,7 @@ HOME_SECTION_CHOICES = [
     ("impacto", "Impacto"),
     ("escuelas", "Escuelas"),
     ("galeria", "Galería de experiencias"),
+    ("libre", "Contenido libre"),
     ("biblioteca", "Biblioteca"),
     ("contacto", "Contacto"),
 ]
@@ -260,6 +262,7 @@ class HomePage(Page):
     imagen_portada_tamano = campo_tamano("imagen")
     imagen_portada_ancho = campo_ancho()
     imagen_portada_alto = campo_alto()
+    imagen_portada_alineacion = campo_alineacion()
     video_titulo = models.CharField("título del video", max_length=180, blank=True, default="Video de presentación")
     video_url = models.URLField(
         "video de la portada (YouTube o Vimeo)",
@@ -278,12 +281,14 @@ class HomePage(Page):
     video_archivo_tamano = campo_tamano("video")
     video_archivo_ancho = campo_ancho()
     video_archivo_alto = campo_alto()
+    video_archivo_alineacion = campo_alineacion()
     color_fondo = models.CharField("color de fondo", max_length=7, default="#fdf6e3")
     color_texto = models.CharField("color de texto", max_length=7, default="#1a1a1a")
     color_verde = models.CharField("color verde", max_length=7, default="#38a169")
     color_azul = models.CharField("color azul", max_length=7, default="#0056b3")
     color_rojo = models.CharField("color rojo", max_length=7, default="#e53e3e")
     color_acento = models.CharField("color de acento", max_length=7, default="#e06a12")
+    piezas = campo_piezas("contenido libre")
 
     content_panels = [
         FieldPanel("title"),
@@ -315,7 +320,9 @@ class HomePage(Page):
                             "portada, carrusel, impacto, escuelas, <strong>Galería de experiencias</strong>, "
                             "rutas, biblioteca y contacto. "
                             "En la galería, cada fila es una experiencia: foto o video, título y texto. "
-                            "Al lado de cada imagen o video elegís el tamaño y ves una vista previa. "
+                            "Al lado de cada imagen o video elegís el tamaño, la alineación y ves una vista previa. "
+                            "En <strong>Contenido libre</strong> podés armar texto, imágenes y videos y arrastrarlos. "
+                            "Para mostrarlo, agregá la sección Contenido libre en el orden de las secciones. "
                             "El archivo original no se modifica. "
                             "Después pulsá <strong>Publicar</strong>.</p>"
                         ),
@@ -376,6 +383,10 @@ class HomePage(Page):
                         ),
                     ),
                     InlinePanel("layout_sections", label="Orden de las secciones"),
+                    MultiFieldPanel(
+                        [FieldPanel("piezas")],
+                        heading="Contenido libre",
+                    ),
                     FieldPanel("niveles_etiqueta"),
                     FieldPanel("niveles_titulo"),
                     InlinePanel("niveles_home", label="Nivel Inicial, Primario y Secundario"),
@@ -570,6 +581,14 @@ class HomePage(Page):
         return "/descubri-mas/"
 
 
+def nota_lista():
+    return HelpPanel(
+        "<p>Lo que se publica es esta lista. Arrastrá cada bloque para cambiarlo de lugar, "
+        "y adentro elegí el tamaño y si queda a la izquierda, al centro o a la derecha. "
+        "Si la lista tiene contenido, los campos de imagen, video y texto que están más abajo no se muestran en el sitio.</p>"
+    )
+
+
 class ContenidoPage(Page):
     """Página libre para notas, secciones y contenidos nuevos del sitio."""
 
@@ -589,6 +608,7 @@ class ContenidoPage(Page):
     imagen_tamano = campo_tamano("imagen")
     imagen_ancho = campo_ancho()
     imagen_alto = campo_alto()
+    imagen_alineacion = campo_alineacion()
     video_url = models.URLField(
         "video embebido (YouTube o Vimeo)",
         blank=True,
@@ -606,9 +626,13 @@ class ContenidoPage(Page):
     video_archivo_tamano = campo_tamano("video")
     video_archivo_ancho = campo_ancho()
     video_archivo_alto = campo_alto()
+    video_archivo_alineacion = campo_alineacion()
+    piezas = campo_piezas("contenido de la página")
 
     content_panels = Page.content_panels + [
         FieldPanel("intro"),
+        FieldPanel("piezas"),
+        nota_lista(),
         *paneles_imagen("imagen"),
         FieldPanel("video_url"),
         *paneles_video("video_archivo"),
@@ -658,6 +682,8 @@ class RutaTematicaPage(Page):
     video_archivo_tamano = campo_tamano("video")
     video_archivo_ancho = campo_ancho()
     video_archivo_alto = campo_alto()
+    video_archivo_alineacion = campo_alineacion()
+    piezas = campo_piezas("contenido de la ruta")
 
     content_panels = Page.content_panels + [
         MultiFieldPanel(
@@ -671,6 +697,8 @@ class RutaTematicaPage(Page):
             ],
             heading="Encabezado de la ruta",
         ),
+        FieldPanel("piezas"),
+        nota_lista(),
         FieldPanel("cuerpo"),
         InlinePanel("niveles", label="Progresión por nivel"),
         InlinePanel("bloques", label="Bloques de contenido"),
@@ -722,6 +750,7 @@ class RutaBloque(Orderable):
     imagen_tamano = campo_tamano("imagen")
     imagen_ancho = campo_ancho()
     imagen_alto = campo_alto()
+    imagen_alineacion = campo_alineacion()
     video_archivo = models.ForeignKey(
         "wagtaildocs.Document",
         null=True,
@@ -734,8 +763,12 @@ class RutaBloque(Orderable):
     video_archivo_tamano = campo_tamano("video")
     video_archivo_ancho = campo_ancho()
     video_archivo_alto = campo_alto()
+    video_archivo_alineacion = campo_alineacion()
+    piezas = campo_piezas("contenido del bloque")
     panels = [
         FieldPanel("titulo"),
+        FieldPanel("piezas"),
+        nota_lista(),
         FieldPanel("texto"),
         FieldPanel("enlace"),
         FieldPanel("enlace_texto"),
@@ -760,6 +793,7 @@ class DescubriMasPage(Page):
     imagen_tamano = campo_tamano("imagen")
     imagen_ancho = campo_ancho()
     imagen_alto = campo_alto()
+    imagen_alineacion = campo_alineacion()
     video_archivo = models.ForeignKey(
         "wagtaildocs.Document",
         null=True,
@@ -772,9 +806,13 @@ class DescubriMasPage(Page):
     video_archivo_tamano = campo_tamano("video")
     video_archivo_ancho = campo_ancho()
     video_archivo_alto = campo_alto()
+    video_archivo_alineacion = campo_alineacion()
+    piezas = campo_piezas("contenido de Descubrí más")
 
     content_panels = Page.content_panels + [
         FieldPanel("intro"),
+        FieldPanel("piezas"),
+        nota_lista(),
         *paneles_imagen("imagen"),
         *paneles_video("video_archivo"),
         FieldPanel("cuerpo"),
@@ -824,6 +862,7 @@ class ExplorarBloque(Orderable):
     imagen_tamano = campo_tamano("imagen")
     imagen_ancho = campo_ancho()
     imagen_alto = campo_alto()
+    imagen_alineacion = campo_alineacion()
     video_archivo = models.ForeignKey(
         "wagtaildocs.Document",
         null=True,
@@ -836,8 +875,12 @@ class ExplorarBloque(Orderable):
     video_archivo_tamano = campo_tamano("video")
     video_archivo_ancho = campo_ancho()
     video_archivo_alto = campo_alto()
+    video_archivo_alineacion = campo_alineacion()
+    piezas = campo_piezas("contenido del bloque")
     panels = [
         FieldPanel("titulo"),
+        FieldPanel("piezas"),
+        nota_lista(),
         FieldPanel("texto"),
         FieldPanel("enlace"),
         FieldPanel("enlace_texto"),
@@ -906,6 +949,7 @@ class HeroSlide(Orderable):
     image_tamano = campo_tamano("imagen")
     image_ancho = campo_ancho()
     image_alto = campo_alto()
+    image_alineacion = campo_alineacion()
     video_url = models.URLField("video (YouTube o Vimeo)", blank=True)
     video_archivo = models.ForeignKey(
         "wagtaildocs.Document",
@@ -918,6 +962,7 @@ class HeroSlide(Orderable):
     video_archivo_tamano = campo_tamano("video")
     video_archivo_ancho = campo_ancho()
     video_archivo_alto = campo_alto()
+    video_archivo_alineacion = campo_alineacion()
     panels = [
         FieldPanel("title"),
         FieldPanel("theme"),
@@ -994,6 +1039,7 @@ class GalleryItem(Orderable):
     image_tamano = campo_tamano("imagen")
     image_ancho = campo_ancho()
     image_alto = campo_alto()
+    image_alineacion = campo_alineacion()
     video_archivo = models.ForeignKey(
         "wagtaildocs.Document",
         null=True,
@@ -1005,6 +1051,7 @@ class GalleryItem(Orderable):
     video_archivo_tamano = campo_tamano("video")
     video_archivo_ancho = campo_ancho()
     video_archivo_alto = campo_alto()
+    video_archivo_alineacion = campo_alineacion()
     panels = [
         FieldPanel("badge"),
         FieldPanel("title"),
@@ -1105,6 +1152,7 @@ class Resource(Orderable):
     document_tamano = campo_tamano("video")
     document_ancho = campo_ancho()
     document_alto = campo_alto()
+    document_alineacion = campo_alineacion()
     panels = [
         FieldPanel("title"),
         FieldPanel("level"),

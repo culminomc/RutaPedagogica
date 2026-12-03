@@ -1,0 +1,8 @@
+{% load wagtailcore_tags %}
+{% for bloque in piezas %}
+    {% if bloque.block_type == "texto" %}
+    <div class="{{ clase_texto|default:'seccion-rich' }}">{% include_block bloque %}</div>
+    {% else %}
+    <div class="rp-pieza">{% include_block bloque %}</div>
+    {% endif %}
+{% endfor %}

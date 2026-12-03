@@ -40,14 +40,18 @@
             <p class="text-lg text-neutral-700 leading-relaxed max-w-3xl">{{ page.summary }}</p>
             {% endif %}
 
+            {% if page.piezas %}
+            {% include "home/includes/piezas.html" with piezas=page.piezas clase_texto="route-card-3d bg-white rounded-[2rem] border border-neutral-200/90 p-6 sm:p-8 seccion-rich" %}
+            {% else %}
             {% if page.video_archivo %}
-            {% video_publico page.video_archivo page.video_archivo_tamano page.video_archivo_ancho page.video_archivo_alto page.title "rounded-[1.4rem]" %}
+            {% video_publico page.video_archivo page.video_archivo_tamano page.video_archivo_ancho page.video_archivo_alto page.title "rounded-[1.4rem]" page.video_archivo_alineacion %}
             {% endif %}
 
             {% if page.cuerpo %}
             <div class="route-card-3d bg-white rounded-[2rem] border border-neutral-200/90 p-6 sm:p-8 seccion-rich">
                 {{ page.cuerpo|richtext }}
             </div>
+            {% endif %}
             {% endif %}
 
             {% if page.niveles.all %}
@@ -69,13 +73,17 @@
             {% for bloque in page.bloques.all %}
             <section class="route-card-3d bg-white rounded-[2rem] border border-neutral-200/90 p-6 sm:p-8">
                 <h2 class="font-display font-extrabold text-2xl">{{ bloque.titulo }}</h2>
+                {% if bloque.piezas %}
+                    {% include "home/includes/piezas.html" with piezas=bloque.piezas clase_texto="seccion-rich mt-4" %}
+                {% else %}
                 {% if bloque.video_archivo %}
-                    {% video_publico bloque.video_archivo bloque.video_archivo_tamano bloque.video_archivo_ancho bloque.video_archivo_alto bloque.titulo "mt-4 rounded-[1.4rem]" %}
+                    {% video_publico bloque.video_archivo bloque.video_archivo_tamano bloque.video_archivo_ancho bloque.video_archivo_alto bloque.titulo "mt-4 rounded-[1.4rem]" bloque.video_archivo_alineacion %}
                 {% endif %}
                 {% if bloque.imagen %}
-                    {% imagen_publica bloque.imagen bloque.imagen_tamano bloque.imagen_ancho bloque.imagen_alto bloque.titulo "mt-4 rounded-[1.4rem]" %}
+                    {% imagen_publica bloque.imagen bloque.imagen_tamano bloque.imagen_ancho bloque.imagen_alto bloque.titulo "mt-4 rounded-[1.4rem]" "" bloque.imagen_alineacion %}
                 {% endif %}
                 {% if bloque.texto %}<div class="seccion-rich mt-4">{{ bloque.texto|richtext }}</div>{% endif %}
+                {% endif %}
                 {% if bloque.enlace %}
                 <a href="{{ bloque.enlace }}" class="inline-flex items-center justify-center gap-2 mt-5 w-full sm:w-auto py-3.5 px-5 rounded-xl font-bold text-sm theme-soft" data-theme="{{ page.theme }}">
                     {{ bloque.enlace_texto|default:bloque.enlace }} <i class="ph-bold ph-arrow-up-right"></i>

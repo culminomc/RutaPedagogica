@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/rutas.css' %}">
-<link rel="stylesheet" href="{% static 'css/medios.css' %}?v=aif2">
+<link rel="stylesheet" href="{% static 'css/medios.css' %}?v=aif3">
 <style>
     .contenido { max-width: 820px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
     .contenido h1 { font-family: "Plus Jakarta Sans", sans-serif; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.1; margin: 0.6rem 0 1rem; }
@@ -36,14 +36,18 @@
     <p class="bajada" style="letter-spacing:.12em;font-size:.75rem;font-weight:700;">{{ page.get_parent.title|upper }}</p>
     <h1>{{ page.title }}</h1>
     {% if page.intro %}<p class="bajada">{{ page.intro }}</p>{% endif %}
+    {% if page.piezas %}
+        {% include "home/includes/piezas.html" with piezas=page.piezas clase_texto="cuerpo" %}
+    {% else %}
     {% if page.imagen %}
-        {% imagen_publica page.imagen page.imagen_tamano page.imagen_ancho page.imagen_alto page.title "contenido-foto" %}
+        {% imagen_publica page.imagen page.imagen_tamano page.imagen_ancho page.imagen_alto page.title "contenido-foto" "" page.imagen_alineacion %}
     {% endif %}
     {% if page.video_url %}
         <div class="contenido-video">{% embed page.video_url %}</div>
     {% elif page.video_archivo %}
-        {% video_publico page.video_archivo page.video_archivo_tamano page.video_archivo_ancho page.video_archivo_alto page.title "contenido-video-file" %}
+        {% video_publico page.video_archivo page.video_archivo_tamano page.video_archivo_ancho page.video_archivo_alto page.title "contenido-video-file" page.video_archivo_alineacion %}
     {% endif %}
     <div class="cuerpo">{{ page.cuerpo|richtext }}</div>
+    {% endif %}
 </article>
 {% endblock %}
